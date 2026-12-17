@@ -47,7 +47,7 @@ def collect_log():
         return make_response("", 204)
     
     if not GAS_URL or not GAS_SECRET or not ALLOWED_ORIGIN:
-　      return jsonify({
+        return jsonify({
             "error": "API configuration incomplete"
         }), 503
 
