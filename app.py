@@ -8,10 +8,9 @@ app = Flask(__name__)
 
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
-GAS_URL = os.environ["GAS_URL"]
-GAS_SECRET = os.environ["GAS_SECRET"]
-
-ALLOWED_ORIGIN = os.environ["ALLOWED_ORIGIN"]
+GAS_URL = os.getenv("GAS_URL", "")
+GAS_SECRET = os.getenv("GAS_SECRET", "")
+ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN", "")
 
 
 @app.after_request
@@ -46,6 +45,11 @@ def collect_log():
 
     if request.method == "OPTIONS":
         return make_response("", 204)
+    
+    if not GAS_URL or not GAS_SECRET or not ALLOWED_ORIGIN:
+    return jsonify({
+        "error": "API configuration incomplete"
+    }), 503
 
     if request.headers.get("Origin") != ALLOWED_ORIGIN:
         return jsonify({"error": "Forbidden"}), 403
